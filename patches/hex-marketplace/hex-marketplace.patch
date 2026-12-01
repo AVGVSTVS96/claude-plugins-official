@@ -1,5 +1,5 @@
 diff --git a/.claude-plugin/marketplace.json b/.claude-plugin/marketplace.json
-index 959c823211c45658eb39b5c1c77743fcbf1fbf66..ce13e0e87e00996f5c1a8314ae0a8349358e6d12 100644
+index f3377a1617af778b96347baa5b832c16f5f47ced..650b2cc61d83945a9dad517b40450aadc96e289d 100644
 --- a/.claude-plugin/marketplace.json
 +++ b/.claude-plugin/marketplace.json
 @@ -1,6 +1,6 @@
@@ -10,7 +10,7 @@ index 959c823211c45658eb39b5c1c77743fcbf1fbf66..ce13e0e87e00996f5c1a8314ae0a8349
    "description": "Directory of popular Claude Code extensions including development tools, productivity plugins, and MCP integrations",
    "owner": {
      "name": "Anthropic",
-@@ -648,6 +648,18 @@
+@@ -649,6 +649,18 @@
        },
        "homepage": "https://buildkite.com"
      },
@@ -29,7 +29,7 @@ index 959c823211c45658eb39b5c1c77743fcbf1fbf66..ce13e0e87e00996f5c1a8314ae0a8349
      {
        "name": "canva",
        "description": "Create, edit, review, resize, and brand-check Canva designs with the Canva MCP server.",
-@@ -4446,6 +4458,12 @@
+@@ -4414,6 +4426,12 @@
          "sha": "10573bac239b7062a476667eaa574d400335c70e"
        },
        "homepage": "https://github.com/amzn/selling-partner-agentic-toolkit"
