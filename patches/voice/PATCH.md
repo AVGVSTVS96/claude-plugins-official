@@ -2,7 +2,7 @@
 format: patch-md/v0.1
 id: voice
 summary: Add a voice channel where OpenAI's gpt-live-1 holds a live call and hands every real request to the Claude Code session.
-baseline: e599fbcef8b361848e833ec5e3f5de10f450dac7
+baseline: 48f690aaa6388514b36f28fd241e12d7b13f33c9
 patch_file: voice.patch
 patch_sha256: 7586ed5e2b747e3019323d06994478e259d3f967d706f35c492dec8d39af6565
 ---
