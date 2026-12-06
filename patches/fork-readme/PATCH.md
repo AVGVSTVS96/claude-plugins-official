@@ -2,7 +2,7 @@
 format: patch-md/v0.1
 id: fork-readme
 summary: Open the README with a note that says what this fork is, what its patches do, and how it stays current.
-baseline: 0222014ee4c005916dd3662a736fa3d0409b89ab
+baseline: 669039194fe272fe458c3c112cb6441b6dcc25a2
 patch_file: fork-readme.patch
 patch_sha256: 1850730eccbae275d2d230e488b7121964530855e99542f265bef17bfcb6266c
 ---
