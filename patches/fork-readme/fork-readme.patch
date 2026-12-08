@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index 930803c3a44f9e6d65ede9a2333336968f54085e..690647d214522446a5e3ce005a6bdcaea04c6d80 100644
+index 5a5c942035dc451b226bb146ed9762c21a3beed0..705609c76c1c4c976be31a747a949b46d46f9484 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,3 +1,27 @@
@@ -29,4 +29,4 @@ index 930803c3a44f9e6d65ede9a2333336968f54085e..690647d214522446a5e3ce005a6bdcae
 +
  # Claude Plugins
  
- Anthropic's own plugins for Claude, and the `claude-plugins-official` marketplace for Claude Code.
+ > [!IMPORTANT]
