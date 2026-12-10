@@ -2,9 +2,9 @@
 format: patch-md/v0.1
 id: buzz-threads
 summary: Add a Buzz channel where every Buzz thread is its own Claude Code session through the thread hub, with Buzz's activity, memory and files panels.
-baseline: 97d48671a0c2549d39b604f82d76fbd4e73e9d6a
+baseline: 4e594c24ccc40b701c7e2966896132f353cb8503
 patch_file: buzz-threads.patch
-patch_sha256: fb223b668ffd25dd088002cec4ecd6fe5da86bd729f80670a5413d61ea513b84
+patch_sha256: c10258e5bb2300fb31bbe6bb70437a20e66a41558eccb0294687d90c64e3ec61
 ---
 
 ## Intent
