@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 Security review for Claude-generated code. Three layers:
 
-1. **Pattern warnings** — instant regex-based reminders on `Edit`/`Write` for ~37 known-dangerous patterns (`yaml.load`, `torch.load(weights_only=False)`, `pickle.load` on untrusted data, raw `innerHTML`, hardcoded secrets, etc.). Some of them check your ciphers against the [U.S. government's public announcement on December 2, 2026](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF). Not affiliated with or endorsed by the U.S. government.
+1. **Pattern warnings** — instant regex-based reminders on `Edit`/`Write` for ~37 known-dangerous patterns (`yaml.load`, `torch.load(weights_only=False)`, `pickle.load` on untrusted data, raw `innerHTML`, hardcoded secrets, etc.). Some of them check your ciphers against the [U.S. government's public announcement on December 2, 2026](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF). Not affiliated with or endorsed by the U.S. government. Scripts and configuration files are checked too, for example for `curl -k`, SSH host key checks that are turned off and old TLS versions.
 2. **LLM diff review** — when Claude finishes a turn, the plugin sends the diff to a fast LLM call (the newest Opus by default) and feeds high-severity findings back to Claude so it can fix them before you see the response.
 3. **Agentic commit review** — on `git commit`, an SDK-driven reviewer reads related files (`Read`/`Grep`/`Glob`) to trace data flow across the codebase, catching multi-file vulnerabilities pattern matching misses (IDOR, auth bypass, cross-file SSRF).
 
@@ -171,7 +171,7 @@ Review usage: review=stop session=<session id> model=claude-opus-5-5 calls=1 in=
 
 - `review` is `stop`, `commit` or `push`; `session` is the Claude Code session that triggered it.
 - `calls` counts API requests for the diff review and reviewer runs for the agentic commit/push review, where `model` is the model that was asked for (`opus` if the endpoint can't list its models).
-- `est_cost_usd` is an estimate at list prices, not a bill: on a subscription the review counts against your usage limits instead. A trailing `~` means the model had no entry in the plugin's price table and a default rate was used. A review cut short (timeout, session exit) may not be counted.
+- `est_cost_usd` is an estimate at list prices, not a bill: on a subscription the review counts against your usage limits instead. A trailing `~` means the model had no entry in the plugin's price table and the rate of a similar model, or a default one, was used. A review cut short (timeout, session exit) may not be counted.
 - The log rotates at 1 MB, so copy these lines out if you need a longer history.
 
 To spend less, set `SECURITY_REVIEW_MODEL` (diff review) and `SG_AGENTIC_MODEL` (commit/push review) to a cheaper model, or turn reviews off (see [Enabling/disabling layers](#enablingdisabling-layers)).

@@ -9,7 +9,9 @@ side-effect-free so it can be imported in isolation.
 """
 from enum import IntEnum
 
+from crypto_config_patterns import CRYPTO_CONFIG_PATTERNS
 from crypto_patterns import CRYPTO_PATTERNS
+from crypto_languages import LANGUAGE_CRYPTO_PATTERNS
 
 
 _JS_EXTS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".vue", ".svelte")
@@ -345,7 +347,9 @@ Additionally, validate user inputs:
         ),
         "reminder": _UNSAFE_DESERIALIZATION_REMINDER,
     },
+    *LANGUAGE_CRYPTO_PATTERNS,
     *CRYPTO_PATTERNS,
+    *CRYPTO_CONFIG_PATTERNS,
 ]
 
 
