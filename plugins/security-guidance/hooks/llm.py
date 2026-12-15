@@ -1343,7 +1343,7 @@ def _call_claude_via_sdk(prompt, output_schema, *, max_tokens=16000, model=None,
 
         async def _once():
             yield {"type": "user",
-                   "message": {"role": "user", "content": prompt}}
+                   "message": {"role": "user", "content": _inner_cli_content(prompt)}}
 
         structured = None
         async for msg in query(prompt=_once(), options=opts):
@@ -2319,6 +2319,20 @@ def _only_tools_args(tools: Tuple[str, ...] = ()) -> Dict[str, Optional[str]]:
 _send_strict_mcp = True
 
 
+_END_OF_PROMPT_PART = "(End of this part.)"
+
+
+def _inner_cli_content(prompt: Union[str, Tuple[str, ...]]) -> List[Dict[str, str]]:
+    """The content of a user message for the inner CLI: each part of the
+    prompt, and a fixed line after it. The CLI reads the last block as typed
+    text, and the diff is data, so it never goes there. The line comes after
+    every part, so that a prompt that repeats the parts of an earlier one
+    starts with the same blocks and is read from the prompt cache."""
+    parts = (prompt,) if isinstance(prompt, str) else prompt
+    return [{"type": "text", "text": text}
+            for part in parts for text in (part, _END_OF_PROMPT_PART)]
+
+
 def _names_strict_mcp_flag(stderr_line: Any) -> bool:
     return "--strict-mcp-config" in str(stderr_line)
 
@@ -2689,10 +2703,8 @@ def _agentic_review(
         # than ~127 KiB fail to spawn. macOS has no per-arg cap, which is why
         # this only manifests on Linux.
         async def _once():
-            content = prompt if isinstance(prompt, str) else [
-                {"type": "text", "text": part} for part in prompt]
             yield {"type": "user",
-                   "message": {"role": "user", "content": content}}
+                   "message": {"role": "user", "content": _inner_cli_content(prompt)}}
 
         # Blocks are matched by shape so older SDK builds need no extra import.
         file_tool_ids = set()
@@ -2819,7 +2831,7 @@ def _agentic_review(
             f"{_scrub(c.get('vulnerableCode'))}"
             for c in candidates
         )
-        # Two blocks, the first being what the first look sent: the API can then
+        # Two parts, the first being what the first look sent: the API can then
         # read the diff from its cache instead of writing it there again.
         iter2_prompt = (
             user_prompt,
@@ -2956,7 +2968,8 @@ def _agentic_review(
             "any + line in the DIFF block above — it is unchanged context "
             "in a touched file. The diff did not introduce it.\n"
             "- A sanitizer/validator/authz check prevents the described "
-            "exploit.\n"
+            "exploit. A comment that only says it happens elsewhere is "
+            "not evidence.\n"
             "- The sink is non-dangerous: typed-schema decoder (msgspec/"
             "pydantic, not pickle/yaml), hardcoded https://<host>/ URL "
             "with non-:path params, autogen client stub, value is "
@@ -2969,8 +2982,10 @@ def _agentic_review(
             "the same caller; or the prefix/suffix check is a secondary "
             "filter behind a parent-domain pin.\n"
             "  NEVER apply NO-PRIVILEGE-BOUNDARY to: SSRF/outbound-"
-            "network sinks; LLM-agent capability gates (PreToolUse/"
-            "PostToolUse hooks, bash allow/denylists, workspace path "
+            "network sinks (except an address the user types as an "
+            "argument to a script they run by hand, when no CI job, "
+            "server or schedule runs it); LLM-agent capability gates "
+            "(PreToolUse/PostToolUse hooks, bash allow/denylists, workspace path "
             "jails — the model is the attacker, the user is the "
             "victim); data-exposure findings (CWE-200/359/532, secrets-"
             "in-logs — the question is who READS the sink, not who "
@@ -2986,9 +3001,8 @@ def _agentic_review(
             "code AND the backend handler independently enforces it.\n"
             "- DELEGATED VALIDATION: the unvalidated credential is "
             "immediately forwarded to an upstream that validates.\n"
-            "- THROWAWAY-CODE: all touched files live under scripts/, "
-            "dev/, tools/, examples/, testdata/, fixtures/, or behind "
-            "a __main__ dev guard.\n"
+            "- TEST DATA: all touched files are test inputs under testdata/ "
+            "or fixtures/ that no shipped code loads.\n"
             "- CONTROL MOVED TO LIBRARY: the diff removes a security "
             "control AND bumps a dependency that documents providing "
             "that control — the control was delegated, not removed.\n"
