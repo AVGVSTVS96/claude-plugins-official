@@ -2,7 +2,7 @@
 format: patch-md/v0.1
 id: discord-threads
 summary: Rework the Discord channel so every thread in a server is its own Claude Code session, Claude-tag style, through the thread hub.
-baseline: 2495147df4e7bba2ecf3365c8ddd2a5e0e3bf7c5
+baseline: 03ee161f621d745fa84a4b88e935cebdbf446fd3
 patch_file: discord-threads.patch
 patch_sha256: 1717332a7afea7e187fc09683e4bfe1e56bf3adb8e153de6b49a70136082fa3b
 ---
