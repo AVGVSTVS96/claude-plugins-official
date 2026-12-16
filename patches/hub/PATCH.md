@@ -2,7 +2,7 @@
 format: patch-md/v0.1
 id: hub
 summary: Add a client-agnostic hub that gives every chat thread its own Claude Code session and moves threads between clients.
-baseline: 13c93bde72a6e3b1d001eab1bec73f9177f4fe1c
+baseline: 2495147df4e7bba2ecf3365c8ddd2a5e0e3bf7c5
 patch_file: hub.patch
 patch_sha256: 71624c16afbd2fcd9846f4904a09c44fe0e1c10db20860ac1076f6f997f3d74c
 ---

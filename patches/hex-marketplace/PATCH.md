@@ -2,9 +2,9 @@
 format: patch-md/v0.1
 id: hex-marketplace
 summary: Name the marketplace hex, so it installs beside the official one and its plugins load as telegram@hex, and list the Buzz and voice channels.
-baseline: 13c93bde72a6e3b1d001eab1bec73f9177f4fe1c
+baseline: 2495147df4e7bba2ecf3365c8ddd2a5e0e3bf7c5
 patch_file: hex-marketplace.patch
-patch_sha256: c795ba18c81284dcc1838a4fcdaeec2443ac3990b45bf80fc26ebe6e56363b3e
+patch_sha256: c69e37f5d8ac9ff4b39f9b8a4f9bb274c586764f45232d515cbfd21c27198752
 ---
 
 ## Intent

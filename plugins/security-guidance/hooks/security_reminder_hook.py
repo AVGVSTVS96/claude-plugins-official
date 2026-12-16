@@ -520,6 +520,9 @@ def _llm_review_off(session_id):
     if not llm.can_review(session_id):
         return ("no API credentials and no Claude apps gateway sign-in",
                 {"no_creds": True})
+    # Where the gateway sign-in came after the session's start, or the plugin
+    # did, this is the first place that knows of it.
+    _maybe_bootstrap_agent_sdk_async()
     return None
 
 
@@ -773,8 +776,19 @@ def _notebook_cell_sources(content):
     except Exception:
         return None
 
-def check_patterns(file_path, content):
-    """Check if file path or content matches any security patterns. Returns ALL matches."""
+def _read_text(path):
+    """The start of a file, or None when it can't be read. A pipe would block."""
+    try:
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8", errors="replace") as f:
+                return f.read(1_000_000)
+    except (OSError, ValueError):
+        pass
+    return None
+
+def check_patterns(file_path, content, is_edit=False):
+    """Check if file path or content matches any security patterns. Returns ALL matches.
+    is_edit: content is only what an edit put into the file."""
     normalized_path = file_path.lstrip("/")
     matches = []
 
@@ -790,8 +804,7 @@ def check_patterns(file_path, content):
 
     for pattern in list(SECURITY_PATTERNS) + extensibility.user_patterns():
         # path_filter is a gate: when present, the rule only applies to
-        # matching paths. Distinct from path_check, which is itself a
-        # positive match condition (e.g. .github/workflows/).
+        # matching paths.
         if "path_filter" in pattern:
             try:
                 if not pattern["path_filter"](normalized_path):
@@ -801,24 +814,18 @@ def check_patterns(file_path, content):
 
         matched = False
 
-        if "path_check" in pattern:
-            try:
-                # Claude Code sends backslashes on Windows. Only here: the
-                # filter of a custom rule has to see the path as it is.
-                if pattern["path_check"](normalized_path.replace("\\", "/")):
-                    matched = True
-            except Exception:
-                pass
-
-        if not matched and "substrings" in pattern and content:
+        if "substrings" in pattern and content:
             for substring in pattern["substrings"]:
                 if substring in content:
                     matched = True
                     break
 
-        if not matched and "check" in pattern and content:
+        if not matched and "check" in pattern and (content or is_edit and "check_edit" in pattern):
             try:
-                matched = pattern["check"](content)
+                if is_edit and "check_edit" in pattern:
+                    matched = pattern["check_edit"](content, lambda: _read_text(file_path))
+                else:
+                    matched = pattern["check"](content)
             except Exception:
                 pass
 
@@ -3829,7 +3836,7 @@ def handle_stop_hook(input_data):
 
 _SDK_BOOTSTRAP_THROTTLE = os.path.join(agent_sdk_dir(), ".sdk_bootstrap_spawned")
 
-def _maybe_bootstrap_agent_sdk_async():
+def _maybe_bootstrap_agent_sdk_async(session_id=None):
     """Fire-and-forget SDK bootstrap, for remote-pod environments.
 
     Under CLAUDE_CODE_SYNC_PLUGIN_INSTALL=true (CCR-style remote pods),
@@ -3845,6 +3852,9 @@ def _maybe_bootstrap_agent_sdk_async():
     the build window. No-ops in ~10ms on local installs (SDK already
     importable, or already installed in agent_sdk_dir(), which is not on
     sys.path here) and when the environment turns the LLM reviews off.
+
+    With `session_id`, for a session of which it is not known whether a review
+    can run: ensure_agent_sdk.py finds out, once per session.
     """
     try:
         import importlib.util
@@ -3852,20 +3862,24 @@ def _maybe_bootstrap_agent_sdk_async():
             return
         if llm_reviews_switched_off() or agent_sdk_installed(agent_sdk_dir()):
             return
-        import time as _t
-        try:
-            if _t.time() - os.path.getmtime(_SDK_BOOTSTRAP_THROTTLE) < 300:
+        if session_id is not None:
+            if not atomic_check_counter(session_id, "sdk_sign_in_asked", 1):
                 return
-        except OSError:
-            pass
-        make_state_dir(os.path.dirname(_SDK_BOOTSTRAP_THROTTLE))
-        # Touch the throttle BEFORE spawning so a burst of PostToolUse
-        # fires in the same second don't each spawn a subprocess.
-        open(_SDK_BOOTSTRAP_THROTTLE, "w").close()
+        else:
+            import time as _t
+            try:
+                if _t.time() - os.path.getmtime(_SDK_BOOTSTRAP_THROTTLE) < 300:
+                    return
+            except OSError:
+                pass
+            make_state_dir(os.path.dirname(_SDK_BOOTSTRAP_THROTTLE))
+            # Touch the throttle BEFORE spawning so a burst of PostToolUse
+            # fires in the same second don't each spawn a subprocess.
+            open(_SDK_BOOTSTRAP_THROTTLE, "w").close()
         script = os.path.join(
             os.path.dirname(os.path.abspath(__file__)), "ensure_agent_sdk.py")
         subprocess.Popen(
-            [sys.executable, script],
+            [sys.executable, script, *(["--review-can-run"] if session_id is None else [])],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             stdin=subprocess.DEVNULL, start_new_session=True,
         )
@@ -3921,7 +3935,9 @@ def main():
     # Fires on Edit/Write too (not just Bash), so the venv is usually built
     # before the first `git commit`.
     if hook_event_name == "PostToolUse":
-        _maybe_bootstrap_agent_sdk_async()
+        can_review = llm.known_to_review(session_id)
+        if can_review is not False:
+            _maybe_bootstrap_agent_sdk_async(None if can_review else session_id)
 
     # Handle UserPromptSubmit — capture git baseline
     if hook_event_name == "UserPromptSubmit":
@@ -4021,7 +4037,7 @@ def main():
         all_guidance = []
         raw_pattern_matches = []
         if ENABLE_PATTERN_RULES:
-            pattern_matches = check_patterns(file_path, content)
+            pattern_matches = check_patterns(file_path, content, is_edit=tool_name != "Write")
             raw_pattern_matches = pattern_matches
             if pattern_matches:
                 debug_log(f"Pattern matches for {file_path}: {[r for r, _ in pattern_matches]}")
@@ -4033,9 +4049,9 @@ def main():
                 baseline_content = get_baseline_file_content(session_id, file_path, cwd)
                 if baseline_content is not None:
                     baseline_matches = set(r for r, _ in check_patterns(file_path, baseline_content))
-                    # A path rule matches every version of the file, so the
-                    # baseline says nothing about it.
-                    baseline_matches -= {p["ruleName"] for p in SECURITY_PATTERNS if "path_check" in p}
+                    # This one rule covers many risks, so an old one in the file
+                    # doesn't excuse a new one.
+                    baseline_matches.discard("github_actions_workflow")
                     pattern_matches = [(r, msg) for r, msg in pattern_matches if r not in baseline_matches]
                     if pattern_matches:
                         debug_log(f"New patterns (not in baseline): {[r for r, _ in pattern_matches]}")
