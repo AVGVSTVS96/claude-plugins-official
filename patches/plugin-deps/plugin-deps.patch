@@ -284,7 +284,7 @@ index 0227b3c45511846b7b89c5dc07ca02ef70ffd12f..d2fb3ba433198c4cbf4141aee69818b4
      "@discordjs/rest/@discordjs/collection": ["@discordjs/collection@2.1.1", "", {}, "sha512-LiSusze9Tc7qF03sLCujF5iZp7K+vRNEDBZ86FT9aQAv3vxMLihUvKvpsCWiQ2DJq1tVckopKm1rxomgNUc9hg=="],
  
 diff --git a/external_plugins/telegram/bun.lock b/external_plugins/telegram/bun.lock
-index d5d5fb0b72c5d321a5010df126e90c7354bc8666..85ece988a299a9441b36af7ff098dc761e7aaab8 100644
+index d5d5fb0b72c5d321a5010df126e90c7354bc8666..f148f166a2e04d9cf570069af1c37fc99de81b3c 100644
 --- a/external_plugins/telegram/bun.lock
 +++ b/external_plugins/telegram/bun.lock
 @@ -5,208 +5,29 @@
@@ -417,7 +417,7 @@ index d5d5fb0b72c5d321a5010df126e90c7354bc8666..85ece988a299a9441b36af7ff098dc76
 -    "mime-db": ["mime-db@1.54.0", "", {}, "sha512-aU5EJuIN2WDemCcAp2vFBfp/m4EAhWJnUNSSw0ixs7/kXbd6Pg64EmwJkNdFhB8aWt1sH2CTXrLxo/iAGV3oPQ=="],
 -
 -    "mime-types": ["mime-types@3.0.2", "", { "dependencies": { "mime-db": "^1.54.0" } }, "sha512-Lbgzdk0h4juoQ9fCKXW4by0UJqj+nOOrI9MJ1sSj4nI8aI2eo1qmvQEie4VD1glsS250n15LsWsYtCugiStS5A=="],
-+    "grammy": ["grammy@1.48.0", "", { "dependencies": { "@grammyjs/types": "5.2.0", "abort-controller": "^3.0.0", "debug": "^4.4.3", "node-fetch": "^2.7.0" } }, "sha512-/QMphprJxroslpNCFR3SFQwOobjf6uCAmz+OzK94FAVvhQxG/NmKqnkLVhnKkcZ6hruwAFKka6+34Zzg5CjAiQ=="],
++    "grammy": ["grammy@1.48.1", "", { "dependencies": { "@grammyjs/types": "5.2.0", "abort-controller": "^3.0.0", "debug": "^4.4.3", "node-fetch": "^2.7.0" } }, "sha512-dzgnSNNTAnl/kXDdQwkQZ0lSCL5bSWGw54XPWQ4qzAUSUjT0wSOLscllKXU9IWE7t2zeGUNt+hqwLzvxrEdGAA=="],
  
      "ms": ["ms@2.1.3", "", {}, "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="],
  

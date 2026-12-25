@@ -4,7 +4,7 @@ id: plugin-deps
 summary: Lock the forked Telegram and Discord plugins to current releases of their dependencies; upstream's lockfiles still pin the versions they shipped with.
 baseline: c9308d8f85c0dd11919e9c9620743e5246980241
 patch_file: plugin-deps.patch
-patch_sha256: 45f9a87770c293327ad9811be610d924978984a005435e11a3a15bc8ae674636
+patch_sha256: a2ee4baf4c35fa94067ca111308488e394b6ac9b055b6cc353eb7e6cc8c2a583
 ---
 
 ## Intent
